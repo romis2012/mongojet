@@ -84,7 +84,6 @@ pub struct CoreFindOptions {
     pub collation: Option<Collation>,
     pub comment: Option<Bson>,
     pub max_await_time_ms: Option<u64>,
-    pub max_scan: Option<u64>,
     pub read_concern: Option<ReadConcern>,
     pub read_preference: Option<ReadPreference>,
     pub return_key: Option<bool>,
@@ -117,7 +116,6 @@ impl Into<FindOptions> for CoreFindOptions {
             .collation(self.collation)
             .comment(self.comment)
             .max_await_time(self.max_await_time_ms.map(Duration::from_millis))
-            // .max_scan(self.max_scan) // deprecated
             .read_concern(self.read_concern)
             .selection_criteria(selection_criteria)
             .return_key(self.return_key)
@@ -141,7 +139,6 @@ pub struct CoreFindOneOptions {
     pub hint: Option<Hint>,
     pub collation: Option<Collation>,
     pub comment: Option<Bson>,
-    pub max_scan: Option<u64>,
     pub read_concern: Option<ReadConcern>,
     pub read_preference: Option<ReadPreference>,
     pub return_key: Option<bool>,
@@ -168,7 +165,6 @@ impl Into<FindOneOptions> for CoreFindOneOptions {
             .hint(self.hint)
             .collation(self.collation)
             .comment(self.comment)
-            // .max_scan(self.max_scan) // deprecated
             .read_concern(self.read_concern)
             .selection_criteria(selection_criteria)
             .return_key(self.return_key)

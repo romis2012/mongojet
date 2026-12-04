@@ -121,7 +121,6 @@ class FindOptions(TypedDict, total=False):
     collation: Collation | None
     comment: str | Document | None
     max_await_time_ms: int | None
-    max_scan: int | None
     read_concern: ReadConcern | None
     read_preference: ReadPreference | None
     return_key: bool | None
@@ -140,7 +139,6 @@ class FindOneOptions(TypedDict, total=False):
     hint: str | Document | None
     collation: Collation | None
     comment: str | Document | None
-    max_scan: int | None
     read_concern: ReadConcern | None
     read_preference: ReadPreference | None
     return_key: bool | None
