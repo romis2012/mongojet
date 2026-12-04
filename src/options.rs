@@ -117,7 +117,7 @@ impl Into<FindOptions> for CoreFindOptions {
             .collation(self.collation)
             .comment(self.comment)
             .max_await_time(self.max_await_time_ms.map(Duration::from_millis))
-            .max_scan(self.max_scan)
+            // .max_scan(self.max_scan) // deprecated
             .read_concern(self.read_concern)
             .selection_criteria(selection_criteria)
             .return_key(self.return_key)
@@ -168,7 +168,7 @@ impl Into<FindOneOptions> for CoreFindOneOptions {
             .hint(self.hint)
             .collation(self.collation)
             .comment(self.comment)
-            .max_scan(self.max_scan)
+            // .max_scan(self.max_scan) // deprecated
             .read_concern(self.read_concern)
             .selection_criteria(selection_criteria)
             .return_key(self.return_key)

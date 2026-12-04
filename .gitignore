@@ -81,3 +81,5 @@ build2.sh
 .benchmarks/
 ci.md
 ci2.md
+
+.opencode

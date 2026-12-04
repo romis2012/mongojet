@@ -111,6 +111,14 @@ impl From<bson::error::Error> for MongoError {
     }
 }
 
+// PyMongo treats all of these codes as duplicate key errors. `11001` and
+// `12582` are legacy codes, but servers can still return them.
+const DUPLICATE_KEY_CODES: [i32; 3] = [11000, 11001, 12582];
+
+fn is_duplicate_key_code(code: i32) -> bool {
+    DUPLICATE_KEY_CODES.contains(&code)
+}
+
 impl From<MongoError> for PyErr {
     fn from(value: MongoError) -> Self {
         let msg = value.clone().to_string();
@@ -124,8 +132,7 @@ impl From<MongoError> for PyErr {
             ErrorKind::Write(failure) => match failure {
                 WriteFailure::WriteConcernError(_) => WriteConcernError::new_err(msg),
                 WriteFailure::WriteError(w) => {
-                    //todo: more specific error for different error codes
-                    if w.code == 11000 {
+                    if is_duplicate_key_code(w.code) {
                         DuplicateKeyError::new_err(msg)
                     } else {
                         WriteError::new_err(msg)
@@ -133,11 +140,32 @@ impl From<MongoError> for PyErr {
                 }
                 _ => WriteError::new_err(msg),
             },
+            ErrorKind::InsertMany(error) => {
+                // Match PyMongo's precedence: write concern errors are reported
+                // before individual write errors.
+                if error.write_concern_error.is_some() {
+                    WriteConcernError::new_err(msg)
+                } else if let Some(last_write_error) = error
+                    .write_errors
+                    .as_ref()
+                    .and_then(|write_errors| write_errors.last())
+                {
+                    if is_duplicate_key_code(last_write_error.code) {
+                        DuplicateKeyError::new_err(msg)
+                    } else {
+                        WriteError::new_err(msg)
+                    }
+                } else {
+                    PyMongoError::new_err(msg)
+                }
+            }
             ErrorKind::BulkWrite(..) => WriteError::new_err(msg),
-            ErrorKind::Command(..) => {
-                //todo: more specific error for different error codes
-                // if cmd.code == 85{
-                OperationFailure::new_err(msg)
+            ErrorKind::Command(cmd) => {
+                if is_duplicate_key_code(cmd.code) {
+                    DuplicateKeyError::new_err(msg)
+                } else {
+                    OperationFailure::new_err(msg)
+                }
             }
             ErrorKind::GridFs(kind) => match kind {
                 GridFsErrorKind::FileNotFound { .. } => NoFile::new_err(msg),
